@@ -432,7 +432,8 @@ module AccessGrid
 
   # Represents an HID organization.
   class HidOrg
-    attr_reader :id, :name, :slug, :first_name, :last_name, :phone, :full_address, :status, :created_at
+    attr_reader :id, :name, :slug, :first_name, :last_name, :phone, :full_address, :status, :mobile_ready,
+                :created_at
 
     def initialize(data)
       @id = data['id']
@@ -443,6 +444,7 @@ module AccessGrid
       @phone = data['phone']
       @full_address = data['full_address']
       @status = data['status']
+      @mobile_ready = data['mobile_ready']
       @created_at = data['created_at']
     end
   end
