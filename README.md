@@ -347,6 +347,7 @@ org = client.console.hid.orgs.create(
 
 puts "Created org: #{org.name} (ID: #{org.id})"
 puts "Slug: #{org.slug}"
+puts "Mobile ready: #{org.mobile_ready}"
 ```
 
 #### List HID orgs
@@ -355,7 +356,7 @@ puts "Slug: #{org.slug}"
 orgs = client.console.hid.orgs.list
 
 orgs.each do |org|
-  puts "Org ID: #{org.id}, Name: #{org.name}, Slug: #{org.slug}"
+  puts "Org ID: #{org.id}, Name: #{org.name}, Slug: #{org.slug}, Mobile ready: #{org.mobile_ready}"
 end
 ```
 
@@ -369,6 +370,7 @@ result = client.console.hid.orgs.activate(
 
 puts "Completed registration for org: #{result.name}"
 puts "Status: #{result.status}"
+puts "Mobile ready: #{result.mobile_ready}"
 ```
 
 ### Landing Pages
