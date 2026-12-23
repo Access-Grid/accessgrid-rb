@@ -1184,6 +1184,7 @@ RSpec.describe AccessGrid::Console do
         phone: '+1-555-0000',
         full_address: '1 Main St, NY NY',
         status: 'pending',
+        mobile_ready: false,
         created_at: '2025-01-01T00:00:00Z'
       }
     end
@@ -1217,13 +1218,17 @@ RSpec.describe AccessGrid::Console do
         expect(org.phone).to eq('+1-555-0000')
         expect(org.full_address).to eq('1 Main St, NY NY')
         expect(org.status).to eq('pending')
+        expect(org.mobile_ready).to be(false)
         expect(org.created_at).to eq('2025-01-01T00:00:00Z')
       end
     end
 
     describe '#hid.orgs.list' do
       it 'returns a list of HID orgs' do
-        list_response = [org_response, org_response.merge(id: 'org_456', name: 'Other Org', slug: 'other-org')]
+        list_response = [
+          org_response,
+          org_response.merge(id: 'org_456', name: 'Other Org', slug: 'other-org', mobile_ready: true)
+        ]
 
         stub_api_request(
           :get,
@@ -1238,7 +1243,9 @@ RSpec.describe AccessGrid::Console do
         expect(orgs.length).to eq(2)
         expect(orgs.first).to be_a(AccessGrid::HidOrg)
         expect(orgs.first.id).to eq('org_123')
+        expect(orgs.first.mobile_ready).to be(false)
         expect(orgs.last.id).to eq('org_456')
+        expect(orgs.last.mobile_ready).to be(true)
       end
 
       it 'returns empty array when no orgs' do
@@ -1257,7 +1264,7 @@ RSpec.describe AccessGrid::Console do
 
     describe '#hid.orgs.activate' do
       it 'activates an HID org with credentials' do
-        activated_response = org_response.merge(status: 'active')
+        activated_response = org_response.merge(status: 'active', mobile_ready: true)
         request_body = { email: 'admin@example.com', password: 'hid-password-123' }
 
         stub_api_request(:post, '/v1/console/hid/orgs/activate', body: activated_response, request_body: request_body)
@@ -1269,6 +1276,7 @@ RSpec.describe AccessGrid::Console do
 
         expect(org).to be_a(AccessGrid::HidOrg)
         expect(org.status).to eq('active')
+        expect(org.mobile_ready).to be(true)
         expect(org.name).to eq('My Org')
       end
     end
