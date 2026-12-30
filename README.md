@@ -337,17 +337,14 @@ puts "Verified: #{result.verified}"
 #### Create an HID org
 
 ```ruby
-org = client.console.hid.orgs.create(
-  name: 'My Org',
-  full_address: '1 Main St, NY NY',
-  phone: '+1-555-0000',
-  first_name: 'Ada',
-  last_name: 'Lovelace'
-)
+org = client.console.hid.orgs.create(name: 'My Org')
 
 puts "Created org: #{org.name} (ID: #{org.id})"
 puts "Slug: #{org.slug}"
+puts "HID admin email: #{org.hid_admin_email}"
 ```
+
+Add `org.hid_admin_email` as an admin user in your Origo portal to finish setup.
 
 #### List HID orgs
 
@@ -360,6 +357,8 @@ end
 ```
 
 #### Activate an HID org
+
+> Deprecated: this endpoint now returns `410 Gone`. Activation is automatic once `hid_admin_email` is added to the Origo portal.
 
 ```ruby
 result = client.console.hid.orgs.activate(

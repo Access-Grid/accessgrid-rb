@@ -1179,11 +1179,13 @@ RSpec.describe AccessGrid::Console do
         id: 'org_123',
         name: 'My Org',
         slug: 'my-org',
-        first_name: 'Ada',
-        last_name: 'Lovelace',
-        phone: '+1-555-0000',
-        full_address: '1 Main St, NY NY',
-        status: 'pending',
+        email: nil,
+        hid_admin_email: 'og_org123@admin.example.com',
+        first_name: nil,
+        last_name: nil,
+        phone: nil,
+        full_address: nil,
+        status: 'awaiting_invite',
         created_at: '2025-01-01T00:00:00Z'
       }
     end
@@ -1212,12 +1214,19 @@ RSpec.describe AccessGrid::Console do
         expect(org.id).to eq('org_123')
         expect(org.name).to eq('My Org')
         expect(org.slug).to eq('my-org')
-        expect(org.first_name).to eq('Ada')
-        expect(org.last_name).to eq('Lovelace')
-        expect(org.phone).to eq('+1-555-0000')
-        expect(org.full_address).to eq('1 Main St, NY NY')
-        expect(org.status).to eq('pending')
+        expect(org.hid_admin_email).to eq('og_org123@admin.example.com')
+        expect(org.email).to be_nil
+        expect(org.status).to eq('awaiting_invite')
         expect(org.created_at).to eq('2025-01-01T00:00:00Z')
+      end
+
+      it 'creates a new HID org with only a name' do
+        stub_api_request(:post, '/v1/console/hid/orgs', body: org_response, request_body: { name: 'My Org' })
+
+        org = console.hid.orgs.create(name: 'My Org')
+
+        expect(org).to be_a(AccessGrid::HidOrg)
+        expect(org.hid_admin_email).to eq('og_org123@admin.example.com')
       end
     end
 
@@ -1238,6 +1247,7 @@ RSpec.describe AccessGrid::Console do
         expect(orgs.length).to eq(2)
         expect(orgs.first).to be_a(AccessGrid::HidOrg)
         expect(orgs.first.id).to eq('org_123')
+        expect(orgs.first.hid_admin_email).to eq('og_org123@admin.example.com')
         expect(orgs.last.id).to eq('org_456')
       end
 

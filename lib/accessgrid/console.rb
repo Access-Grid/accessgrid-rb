@@ -406,14 +406,14 @@ module AccessGrid
       @client = client
     end
 
-    def create(name:, full_address:, phone:, first_name:, last_name:)
+    def create(name:, full_address: nil, phone: nil, first_name: nil, last_name: nil)
       data = {
         name: name,
         full_address: full_address,
         phone: phone,
         first_name: first_name,
         last_name: last_name
-      }
+      }.compact
       response = @client.make_request(:post, '/v1/console/hid/orgs', data)
       HidOrg.new(response)
     end
@@ -423,6 +423,8 @@ module AccessGrid
       response.map { |org| HidOrg.new(org) }
     end
 
+    # Deprecated: the API now returns 410 Gone. Activation is automatic
+    # once the admin user is invited via hid_admin_email.
     def activate(email:, password:)
       data = { email: email, password: password }
       response = @client.make_request(:post, '/v1/console/hid/orgs/activate', data)
@@ -432,12 +434,15 @@ module AccessGrid
 
   # Represents an HID organization.
   class HidOrg
-    attr_reader :id, :name, :slug, :first_name, :last_name, :phone, :full_address, :status, :created_at
+    attr_reader :id, :name, :slug, :email, :hid_admin_email, :first_name, :last_name, :phone, :full_address,
+                :status, :created_at
 
     def initialize(data)
       @id = data['id']
       @name = data['name']
       @slug = data['slug']
+      @email = data['email']
+      @hid_admin_email = data['hid_admin_email']
       @first_name = data['first_name']
       @last_name = data['last_name']
       @phone = data['phone']
