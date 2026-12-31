@@ -370,7 +370,6 @@ result = client.console.hid.orgs.activate(
 
 puts "Completed registration for org: #{result.name}"
 puts "Status: #{result.status}"
-puts "Mobile ready: #{result.mobile_ready}"
 ```
 
 ### Landing Pages
